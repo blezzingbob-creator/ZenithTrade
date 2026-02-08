@@ -1,0 +1,9 @@
+
+{
+  "name": "ZenithTrade AI",
+  "description": "A comprehensive crypto trading analysis platform featuring AI-powered aggregation of technical, fundamental, sentiment, whale, and macro data.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
