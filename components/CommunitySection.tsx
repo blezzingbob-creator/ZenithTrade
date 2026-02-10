@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { COLORS } from '../constants';
 
 interface CommunitySectionProps {
@@ -7,11 +7,23 @@ interface CommunitySectionProps {
 }
 
 const CommunitySection: React.FC<CommunitySectionProps> = ({ cryptoName }) => {
-  const [comments, setComments] = useState([
-    { id: 1, user: 'CryptoKing', rep: 4.8, text: 'EMA cross on 4H looking lethal. Expecting breakout.', type: 'bull', verified: true },
-    { id: 2, user: 'BearsRUs', rep: 3.2, text: 'Macro is too heavy right now. CPI next week will crush this.', type: 'bear', verified: false },
-    { id: 3, user: 'AlphaSeeker', rep: 5.0, text: 'Whale inflows to exchanges spiking. Be careful of local top.', type: 'neutral', verified: true },
-  ]);
+  const storageKey = useMemo(() => `community:${cryptoName}`, [cryptoName]);
+  const [comments, setComments] = useState(() => {
+    try {
+      const raw = typeof window !== 'undefined' ? window.localStorage.getItem(storageKey) : null;
+      return raw ? JSON.parse(raw) : [
+        { id: 1, user: 'CryptoKing', rep: 4.8, text: 'EMA cross on 4H looking lethal. Expecting breakout.', type: 'bull', verified: true },
+        { id: 2, user: 'BearsRUs', rep: 3.2, text: 'Macro is too heavy right now. CPI next week will crush this.', type: 'bear', verified: false },
+        { id: 3, user: 'AlphaSeeker', rep: 5.0, text: 'Whale inflows to exchanges spiking. Be careful of local top.', type: 'neutral', verified: true },
+      ];
+    } catch {
+      return [
+        { id: 1, user: 'CryptoKing', rep: 4.8, text: 'EMA cross on 4H looking lethal. Expecting breakout.', type: 'bull', verified: true },
+        { id: 2, user: 'BearsRUs', rep: 3.2, text: 'Macro is too heavy right now. CPI next week will crush this.', type: 'bear', verified: false },
+        { id: 3, user: 'AlphaSeeker', rep: 5.0, text: 'Whale inflows to exchanges spiking. Be careful of local top.', type: 'neutral', verified: true },
+      ];
+    }
+  });
 
   const [input, setInput] = useState('');
 
@@ -20,6 +32,12 @@ const CommunitySection: React.FC<CommunitySectionProps> = ({ cryptoName }) => {
     setComments([{ id: Date.now(), user: 'You', rep: 0, text: input, type: 'neutral', verified: false }, ...comments]);
     setInput('');
   };
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(comments));
+    } catch {}
+  }, [comments, storageKey]);
 
   return (
     <div className={`${COLORS.card} border ${COLORS.border} rounded-2xl flex flex-col h-[600px]`}>
