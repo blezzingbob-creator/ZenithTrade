@@ -2,6 +2,7 @@
 import React from 'react';
 import { AIAnalysisResult, TradeBias } from '../types';
 import { COLORS } from '../constants';
+import { isAIOffline } from '../geminiService';
 
 interface AnalysisPanelProps {
   isAnalyzing: boolean;
@@ -41,6 +42,11 @@ const AnalysisPanel: React.FC<AnalysisPanelProps> = ({ isAnalyzing, result, onRe
             <svg className="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
           </div>
           <h2 className="font-bold text-lg uppercase tracking-tight">AI Aggregated Signal</h2>
+          {isAIOffline && (
+            <span className="ml-2 text-[10px] px-2 py-0.5 rounded-full border border-amber-500/30 text-amber-400 bg-amber-500/10 uppercase tracking-widest">
+              AI offline fallback
+            </span>
+          )}
         </div>
         <button 
           onClick={onRefresh}
